@@ -5,9 +5,13 @@
 - Backend: `https://github.com/joferdev2022/almacenBack.git`, rama `master`.
 - VPS: `92.242.190.26`, Ubuntu 24.04, acceso local con `ssh contabo`, usuario `fernando`.
 - Docker, Compose y Caddy ya están instalados. `fernando` necesita contraseña para `sudo` y no tiene acceso directo al socket Docker.
-- Existe otro proyecto, **tesistool**, en el puerto local 8000 y `tesistool.duckdns.org`. Almacén usará otro contenedor, la red `almacen_proxy` y el puerto **127.0.0.1:8001**.
+- Existe otro proyecto, **tesistool**, en el puerto local 8000 y `tesistool.duckdns.org`. Almacén usa otro contenedor, la red `almacen_proxy` y el puerto **127.0.0.1:8001**.
 - MongoDB permanece en Atlas, con las bases actuales `almacen` y `licoreria`.
-- La configuración de este documento está preparada en el repositorio local. El servicio de Almacén y el autodespliegue todavía necesitan la instalación inicial descrita abajo.
+- API pública: **`https://vilagro.duckdns.org/api`**, con HTTPS, acceso a Atlas y CORS verificados para **`https://almacen-front.vercel.app`**.
+- El backend Docker está instalado en **`/home/fernando/apps/almacenVilagro`** y los pushes a **`master`** ya ejecutan pruebas, construyen la imagen y despliegan desde GitHub Actions.
+- La limpieza diaria está habilitada; conserva la versión activa y la anterior. La configuración previa del proxy está respaldada dentro de `almacenVilagro/backups/`.
+
+La instalación inicial ya está completada. Los pasos siguientes documentan cómo reproducirla desde cero; no es necesario repetirlos en el servidor actual. Después de cambiar la API del frontend, los usuarios deben cerrar la sesión anterior e iniciar sesión nuevamente para obtener un token firmado por Contabo.
 
 ## Estructura del VPS
 
@@ -35,7 +39,7 @@ ssh -t contabo "sudo bash /home/fernando/apps/almacenVilagro/actions-setup/prepa
 
 Este comando pide la contraseña de `fernando` en la terminal. Instala el acceso de despliegue, la red y el builder Docker, copia el entorno inicial a `config/backend.env` con permisos de root y clona GitHub en `repo/`. No cambia Caddy ni sustituye servicios en ejecución. Después se necesita publicar el código de despliegue en GitHub, ejecutar el primer despliegue y activar HTTPS.
 
-## Cómo funcionará
+## Cómo funciona
 
 ```text
 push a master → GitHub Actions ejecuta pruebas

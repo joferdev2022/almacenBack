@@ -108,7 +108,7 @@ done
 healthy=false
 for attempt in {1..24}; do
     if curl --fail --silent --connect-timeout 5 --max-time 10 "https://$domain/api/health" \
-        | python3 -c 'import json,sys; data=json.load(sys.stdin); assert data.get("status")=="ok" and data.get("revision")==sys.argv[1]' "$expected_revision"; then
+        | python3 -c 'import json,sys; data=json.load(sys.stdin); assert data.get("status")=="ok" and data.get("revision")==sys.argv[1]' "$expected_revision" 2>/dev/null; then
         healthy=true
         break
     fi
