@@ -32,7 +32,13 @@ jobs:
       - run: python -m pip install -r requirements.txt
       - run: python -m unittest discover -s tests -v
       - name: Comprobar construccion de la imagen Docker
-        run: docker build --tag almacen-backend:ci .
+        run: |
+          context="$RUNNER_TEMP/almacen-docker-context"
+          mkdir "$context"
+          (umask 077; git archive "$GITHUB_SHA" | tar -x -C "$context")
+          docker build --tag almacen-backend:ci "$context"
+          docker run --rm --read-only --entrypoint python almacen-backend:ci -c \
+            "import os; from pathlib import Path; assert os.getuid() == 10001; [Path(p).read_text() for p in ['main.py', 'config.py', 'app/db/mongo.py', 'check-health.py']]"
       - name: Validar scripts de despliegue
         run: |
           for script in deploy/contabo/*.sh; do

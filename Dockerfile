@@ -9,9 +9,9 @@ COPY requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt \
     && useradd --uid 10001 --create-home appuser
 
-COPY app ./app
-COPY main.py config.py ./
-COPY deploy/contabo/check-health.py ./check-health.py
+COPY --chown=10001:10001 app ./app
+COPY --chown=10001:10001 main.py config.py ./
+COPY --chown=10001:10001 deploy/contabo/check-health.py ./check-health.py
 
 LABEL com.almacen.application="backend"
 USER 10001:10001
