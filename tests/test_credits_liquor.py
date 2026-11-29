@@ -36,6 +36,7 @@ class CreditsLiquorTests(unittest.IsolatedAsyncioTestCase):
             "estado": "credito",
             "condicionPago": "credito",
             "clienteCredito": {"nombre": "Juan Pérez", "telefono": "999888777"},
+            "fechaVenta": "2026-09-01T15:00:00Z",
             "fechaVencimiento": date(2026, 9, 30),
             "pago": {
                 "tipo": "credito",

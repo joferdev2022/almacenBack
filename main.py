@@ -1,9 +1,11 @@
 from typing import Union
 import uvicorn
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from pymongo import timeout
 
 from config import settings
+from app.db.mongo import client
 from app.routes import expenses_route, cash_route, reports_route
 from app.services.cash_service import ensure_indexes as ensure_cash_indexes
 from app.routes import authLiquor_route, creditsLiquor_route, dashboardLiquor_route, expensesLiquor_route, products_route, productsLiquor_route, sales_route, dashboard_route, auth_route, salesLiquor_route, seller_route, supplier_route
@@ -19,12 +21,12 @@ def initialize_cash_indexes():
     ensure_product_history_indexes()
 
 
-origins = ["*"]
+origins = settings.CORS_ORIGINS
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,
-    allow_credentials=True,
+    allow_credentials="*" not in origins,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -36,6 +38,16 @@ async def read_root():
     print(db_url)
     
     return {"state": "api OK"}
+
+
+@app.get('/api/health', include_in_schema=False)
+def health():
+    try:
+        with timeout(5):
+            client.admin.command('ping')
+    except Exception:
+        raise HTTPException(status_code=503, detail='Database unavailable') from None
+    return {'status': 'ok', 'revision': settings.APP_REVISION}
 
 app.include_router(auth_route.router, prefix='/api')
 app.include_router(expenses_route.router, prefix='/api')

@@ -3,23 +3,21 @@ from pymongo.server_api import ServerApi
 
 from config import settings
 
-MONGO_INITDB_ROOT_USERNAME = settings.MONGO_INITDB_ROOT_USERNAME
-MONGO_INITDB_ROOT_PASSWORD = settings.MONGO_INITDB_ROOT_PASSWORD
-MONGO_CLUSTER_NAME = settings.MONGO_CLUSTER_NAME 
+if not settings.MONGODB_URI:
+    raise RuntimeError('Configura MONGODB_URI antes de iniciar el backend.')
 
-# uri = f"mongodb+srv://{MONGO_INITDB_ROOT_USERNAME}:{MONGO_INITDB_ROOT_PASSWORD}@{MONGO_CLUSTER_NAME}.mongodb.net/?retryWrites=true&w=majority"
-uri = "mongodb+srv://almacen:almacen@cluster0.3omflck.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0"
-
-client = MongoClient(uri, server_api=ServerApi('1'))
-# client = MongoClient(uri)
-# Send a ping to confirm a successful connection
-
+client = MongoClient(
+    settings.MONGODB_URI,
+    server_api=ServerApi('1'),
+    serverSelectionTimeoutMS=5000,
+    connectTimeoutMS=5000,
+)
 
 try:
     client.admin.command('ping')
     print("Pinged your deployment. You successfully connected to MongoDB!")
-    db = client.almacen
-    db_liquor = client.licoreria
+    db = client[settings.MONGODB_DATABASE]
+    db_liquor = client[settings.MONGODB_LIQUOR_DATABASE]
 
     # Items = db["usuarios"]
     productsDb = db["products"]
@@ -43,6 +41,6 @@ try:
     expenses_liquorDb = db_liquor["expenses"]
     
     
-except Exception as e:
-    print(e)
+except Exception:
+    raise RuntimeError('No se pudo conectar a MongoDB. Revisa MONGODB_URI y la lista de IP de Atlas.') from None
 

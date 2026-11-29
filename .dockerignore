@@ -1,0 +1,12 @@
+**
+!requirements.txt
+!main.py
+!config.py
+!app/
+!app/**
+!deploy/
+!deploy/contabo/
+!deploy/contabo/check-health.py
+**/__pycache__/
+**/*.pyc
+**/.env*

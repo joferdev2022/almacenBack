@@ -1,0 +1,36 @@
+name: almacen
+
+services:
+  backend:
+    image: almacen-backend:${IMAGE_TAG:?Indica el SHA del commit}
+    restart: unless-stopped
+    init: true
+    env_file:
+      - ${APP_ENV_FILE:?Indica la ruta absoluta de backend.env}
+    environment:
+      APP_REVISION: ${IMAGE_TAG}
+    ports:
+      - "127.0.0.1:8001:8000"
+    networks:
+      proxy:
+        aliases:
+          - almacen-backend
+    read_only: true
+    tmpfs:
+      - /tmp:size=128m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 200
+    stop_grace_period: 30s
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  proxy:
+    external: true
+    name: almacen_proxy

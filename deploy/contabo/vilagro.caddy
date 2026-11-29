@@ -1,0 +1,4 @@
+vilagro.duckdns.org {
+    encode zstd gzip
+    reverse_proxy almacen-backend:8000
+}

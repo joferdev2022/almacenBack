@@ -5,9 +5,12 @@ from datetime import datetime, timedelta, timezone
 
 from app.db.mongo import authDb
 from app.models.auth_model import UserModel
+from config import settings
 
-SECRET_KEY = "fernando"
-ALGORITHM = "HS256"
+SECRET_KEY = settings.JWT_SECRET
+ALGORITHM = settings.JWT_ALGORITHM or "HS256"
+if not SECRET_KEY:
+    raise RuntimeError('Configura JWT_SECRET antes de iniciar el backend.')
 ACCESS_TOKEN_EXPIRE_MINUTES = 30
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 

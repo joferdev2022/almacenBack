@@ -1,0 +1,10 @@
+# Se agrega al Compose EXISTENTE de Caddy; no inicia un segundo proxy.
+services:
+  caddy:
+    networks:
+      - almacen
+
+networks:
+  almacen:
+    external: true
+    name: almacen_proxy

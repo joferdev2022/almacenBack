@@ -18,17 +18,14 @@ class Settings:
     
     
     DATABASE_URL = os.getenv('DATABASE_URL')
+    MONGODB_URI = os.getenv('MONGODB_URI')
+    MONGODB_DATABASE = os.getenv('MONGODB_DATABASE', 'almacen')
+    MONGODB_LIQUOR_DATABASE = os.getenv('MONGODB_LIQUOR_DATABASE', 'licoreria')
+    CORS_ORIGINS = [origin.strip() for origin in os.getenv('CORS_ORIGINS', '*').split(',') if origin.strip()]
     JWT_SECRET = os.getenv('JWT_SECRET')
     JWT_ALGORITHM = os.getenv('JWT_ALGORITHM')
     JWT_TOKEN_EXPIRE_MINUTES: int = os.getenv('JWT_TOKEN_EXPIRE_MINUTES')          
     PROJECT_NAME = os.getenv('PROJECT_NAME')               
-
-    MONGO_INITDB_ROOT_USERNAME="tesistool"
-    MONGO_INITDB_ROOT_PASSWORD="tesistool"
-    MONGO_INITDB_DATABASE="almacen"
-# MONGO_CLUSTER_NAME="cluster0.3omflck"
-# MONGO_CLUSTER_NAME="cluster0.dbg3vmh"
-    MONGO_CLUSTER_NAME="cluster0.jbhkfhy"
-
+    APP_REVISION = os.getenv('APP_REVISION', 'development')
 
 settings = Settings()
